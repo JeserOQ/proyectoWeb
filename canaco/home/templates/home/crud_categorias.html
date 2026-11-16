@@ -11,7 +11,7 @@
 
 <div class="cn-card mb-4">
     <h2 class="cn-card-title">Agregar categoría</h2>
-    <form method="POST" class="row g-2">
+    <form method="POST" id="form-crear-categoria" class="row g-2">
         {% csrf_token %}
         <div class="col-sm-9">
             <input type="text" name="nombre" class="form-control" placeholder="Nombre de la nueva categoría" maxlength="60" required>
@@ -26,11 +26,12 @@
 
 <div class="cn-card cn-card-flush">
     <div class="table-responsive">
-        <table class="table cn-table align-middle">
+        <table id="tabla-categorias" class="table cn-table align-middle">
             <thead>
                 <tr>
-                    <th style="width: 60px;">#</th>
+                    <th style="width: 60px;">ID</th>
                     <th>Nombre</th>
+                    <th class="text-center">Noticias</th>
                     <th>Registrado por</th>
                     <th>Fecha</th>
                     <th class="text-end">Acciones</th>
@@ -38,31 +39,34 @@
             </thead>
             <tbody>
                 {% for categoria in categorias %}
-                <tr>
-                    <td>{{ forloop.counter }}</td>
-                    <td class="fw-semibold">{{ categoria.nombre }}</td>
-                    <td>{% if categoria.fk_user %}{{ categoria.fk_user.username }}{% else %}-{% endif %}</td>
-                    <td class="text-nowrap">{{ categoria.createdat|date:"d/m/Y H:i" }}</td>
-                    <td>
-                        <div class="cn-actions">
-                            <a href="{% url 'home:editar_categoria' categoria.id %}" class="btn btn-outline-primary btn-sm" title="Editar" aria-label="Editar">
-                                <i class="bi bi-pencil-square"></i>
-                            </a>
-                            <form method="post" action="{% url 'home:eliminar_categoria' categoria.id %}"
-                                  onsubmit="return confirm('¿Eliminar esta categoría?');">
-                                {% csrf_token %}
-                                <button type="submit" class="btn btn-outline-danger btn-sm" title="Eliminar" aria-label="Eliminar">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </form>
-                        </div>
-                    </td>
-                </tr>
+                    {% include 'partials/fila_categoria.html' %}
                 {% empty %}
-                <tr><td colspan="5" class="cn-empty">No hay categorías aún.</td></tr>
+                <tr data-vacio><td colspan="6" class="cn-empty">No hay categorías aún.</td></tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
 </div>
+<div class="modal fade" id="modalEditarCategoria" tabindex="-1" aria-labelledby="tituloEditarCategoria" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form id="form-editar-categoria" method="post" class="modal-content">
+            {% csrf_token %}
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="tituloEditarCategoria">Editar categoría</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <label for="editar-nombre-categoria" class="form-label">Nombre</label>
+                <input type="text" id="editar-nombre-categoria" name="nombre" class="form-control" maxlength="60" required>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar cambios</button>
+            </div>
+        </form>
+    </div>
+</div>
 {% endblock content %}
+{% block panel_js %}
+<script src="{% static 'js/panel_categorias.js' %}?v=1"></script>
+{% endblock panel_js %}

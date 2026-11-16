@@ -1,0 +1,22 @@
+{# Una fila de la tabla de categorías. La usan la lista y las respuestas JSON. #}
+<tr id="categoria-{{ categoria.id }}" data-id="{{ categoria.id }}" data-nombre="{{ categoria.nombre }}" data-noticias="{{ categoria.total_noticias }}">
+    <td>{{ categoria.id }}</td>
+    <td class="fw-semibold">{{ categoria.nombre }}</td>
+    <td class="text-center"><span class="badge text-bg-secondary">{{ categoria.total_noticias }}</span></td>
+    <td>{% if categoria.fk_user %}{{ categoria.fk_user.username }}{% else %}-{% endif %}</td>
+    <td class="text-nowrap">{{ categoria.createdat|date:"d/m/Y H:i" }}</td>
+    <td>
+        <div class="cn-actions">
+            <a href="{% url 'home:editar_categoria' categoria.id %}" class="btn btn-outline-primary btn-sm" title="Editar" aria-label="Editar" data-accion="editar">
+                <i class="bi bi-pencil-square"></i>
+            </a>
+            <form method="post" action="{% url 'home:eliminar_categoria' categoria.id %}" data-accion="eliminar"
+                  onsubmit="return window.PanelCategorias ? true : confirm('¿Eliminar esta categoría?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-sm" title="Eliminar" aria-label="Eliminar">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </form>
+        </div>
+    </td>
+</tr>

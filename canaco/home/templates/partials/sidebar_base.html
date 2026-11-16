@@ -22,5 +22,13 @@
       </div>
     </div>
   </section>
+  {% include 'partials/toasts.html' %}
+  {% include 'partials/modal_confirmar.html' %}
 </main>
 {% endblock main %}
+
+{% block extra_js %}
+  <script>window.PANEL_LOGIN_URL = "{% url 'home:login' %}";</script>
+  <script src="{% static 'js/panel_ajax.js' %}?v=1"></script>
+  {% block panel_js %}{% endblock panel_js %}
+{% endblock extra_js %}
